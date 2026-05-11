@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍌 Banana Field Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gd:#1a3a1f;--gm:#2d5a34;--gl:#4a8c54;
+  --gold:#f5c842;--cr:#fdf8ee;--crdk:#f0e8d0;
+  --red:#c0392b;--redlt:#fde8e6;
+  --blue:#2563eb;--bluelt:#eff6ff;
+  --t1:#1a1a0f;--t2:#4a4a30;--t3:#8a8a60;
+  --wh:#fff;
+  --sh:0 2px 12px rgba(26,58,31,.10);
+  --sh2:0 6px 30px rgba(26,58,31,.18);
+  --r:12px;--rs:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Mono',monospace;background:var(--gd);color:var(--t1);min-height:100vh}
+
+/* ─── HEADER ─── */
+.hdr{background:var(--gd);padding:.85rem 1.4rem;display:flex;align-items:center;
+  justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.07);
+  position:sticky;top:0;z-index:200}
+.hbrand{display:flex;align-items:center;gap:11px}
+.hico{width:38px;height:38px;background:var(--gold);border-radius:9px;
+  display:flex;align-items:center;justify-content:center;font-size:19px}
+.htit{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--cr)}
+.hsub{font-size:11px;color:rgba(255,255,255,.38)}
+.hvals{display:flex;gap:16px}
+.hv{text-align:right}
+.hvn{font-size:18px;font-weight:700;color:var(--gold);font-family:'Syne',sans-serif}
+.hvl{font-size:10px;color:rgba(255,255,255,.38);text-transform:uppercase;letter-spacing:.5px}
+
+/* ─── LAYOUT ─── */
+.wrap{display:grid;grid-template-columns:200px 1fr;min-height:calc(100vh - 58px)}
+
+/* ─── SIDEBAR ─── */
+.side{background:rgba(0,0,0,.22);border-right:1px solid rgba(255,255,255,.06);padding:1rem .75rem}
+.nlbl{font-size:10px;color:rgba(255,255,255,.26);text-transform:uppercase;letter-spacing:1px;
+  padding:0 .5rem;margin:11px 0 5px}
+.nlbl:first-child{margin-top:0}
+.nbtn{display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:var(--rs);
+  cursor:pointer;color:rgba(255,255,255,.48);font-size:13px;font-family:'DM Mono',monospace;
+  border:none;background:none;width:100%;text-align:left;margin-bottom:2px;transition:all .14s}
+.nbtn:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.82)}
+.nbtn.on{background:var(--gold);color:var(--gd);font-weight:600}
+.ni{font-size:14px;width:16px;text-align:center}
+.legbox{margin-top:16px}
+.litem{display:flex;align-items:center;gap:6px;padding:3px 8px;font-size:11px;color:rgba(255,255,255,.38)}
+.ldot{width:10px;height:10px;border-radius:50%;border:1.5px solid rgba(255,255,255,.14);flex-shrink:0}
+.lcnt{margin-left:auto;color:rgba(255,255,255,.26)}
+
+/* ─── MAIN ─── */
+.main{padding:1.3rem 1.5rem;background:var(--cr);overflow-y:auto}
+.pg{display:none}.pg.on{display:block}
+.ptit{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;
+  color:var(--gd);margin-bottom:1.1rem;display:flex;align-items:center;gap:7px}
+
+/* ─── STAT CARDS ─── */
+.srow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.1rem}
+.sc{background:var(--wh);border-radius:var(--r);padding:.85rem 1rem;
+  box-shadow:var(--sh);border:1px solid rgba(0,0,0,.06);position:relative;overflow:hidden}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.scg::before{background:var(--gl)}.scy::before{background:var(--gold)}
+.scb::before{background:#3b82f6}.scr::before{background:var(--red)}
+.scl{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
+.scv{font-size:24px;font-weight:700;font-family:'Syne',sans-serif;color:var(--t1)}
+.scv.red{color:var(--red)}
+.scs{font-size:11px;color:var(--t3);margin-top:2px}
+
+/* ─── BANNERS ─── */
+.ban{border-radius:var(--rs);padding:10px 14px;margin-bottom:.85rem;font-size:13px;line-height:1.5}
+.ban.hide{display:none!important}
+.bw{background:var(--redlt);border:1px solid rgba(192,57,43,.28);color:var(--red)}
+.bo{background:#eafaf1;border:1px solid rgba(39,174,96,.28);color:#196f3d}
+.bi{background:var(--bluelt);border:1px solid rgba(37,99,235,.22);color:var(--blue)}
+
+/* ─── FIELD GRID ─── */
+.sh{font-family:'Syne',sans-serif;font-size:12px;font-weight:600;color:var(--gd);
+  text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px}
+.fgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.1rem}
+.rc{background:var(--wh);border-radius:var(--rs);padding:10px 12px;
+  border:1px solid rgba(0,0,0,.07);box-shadow:var(--sh);transition:transform .14s}
+.rc:hover{transform:translateY(-2px)}
+.rc.wa{border-color:rgba(192,57,43,.38);background:#fff8f7}
+.rch{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--gd);
+  margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.rcd{width:7px;height:7px;border-radius:50%;background:var(--red);display:none}
+.rc.wa .rcd{display:block}
+.rcrow{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--t2);margin-bottom:2px}
+.rce{font-size:11px;color:var(--t3);font-style:italic}
+.rcft{margin-top:6px;padding-top:6px;border-top:1px solid rgba(0,0,0,.06);
+  display:flex;justify-content:space-between;font-size:10px;color:var(--t3)}
+.mdot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* ─── FORM CARD ─── */
+.fc{background:var(--wh);border-radius:var(--r);padding:1.2rem;
+  box-shadow:var(--sh);border:1px solid rgba(0,0,0,.06);margin-bottom:1rem;max-width:680px}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.fgi{display:flex;flex-direction:column;gap:5px}
+.fgi.full{grid-column:1/-1}
+.fl{font-size:11px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.4px}
+.fi,.fs{padding:8px 12px;border:1.5px solid rgba(0,0,0,.12);border-radius:var(--rs);
+  font-family:'DM Mono',monospace;font-size:14px;color:var(--t1);background:var(--wh);
+  outline:none;transition:border-color .14s;width:100%}
+.fi:focus,.fs:focus{border-color:var(--gl)}
+.fa{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ─── BUTTONS ─── */
+.btn{padding:8px 17px;border-radius:var(--rs);font-family:'DM Mono',monospace;
+  font-size:13px;font-weight:500;cursor:pointer;border:1px solid transparent;
+  transition:all .13s;display:inline-flex;align-items:center;gap:5px;user-select:none}
+.bp{background:var(--gm);color:var(--wh);border-color:var(--gm)}.bp:hover{background:var(--gd);border-color:var(--gd)}
+.bs{background:var(--crdk);color:var(--t2);border-color:rgba(0,0,0,.13)}.bs:hover{background:var(--cr)}
+.be{background:#eff6ff;color:var(--blue);border-color:rgba(37,99,235,.22)}.be:hover{background:#dbeafe}
+.bd{background:var(--redlt);color:var(--red);border-color:rgba(192,57,43,.2)}.bd:hover{background:#fbc8c5}
+.bdsm{background:var(--redlt);color:var(--red);border:1px solid rgba(192,57,43,.22);
+  padding:5px 12px;font-size:12px;border-radius:6px;font-family:'DM Mono',monospace;cursor:pointer}
+.sm{padding:4px 10px!important;font-size:12px!important;border-radius:6px!important}
+
+/* ─── COLOR PICKER ─── */
+.cpr{display:flex;flex-wrap:wrap;gap:6px}
+.co{display:flex;align-items:center;gap:5px;padding:5px 11px;border-radius:20px;
+  border:2px solid transparent;cursor:pointer;font-size:12px;font-weight:500;
+  background:var(--crdk);color:var(--t2);user-select:none;transition:all .13s}
+.co:hover{border-color:rgba(0,0,0,.18)}
+.co.on{border-color:var(--gd);background:var(--gd);color:var(--wh)}
+.cod{width:10px;height:10px;border-radius:50%}
+
+/* ─── TABLES ─── */
+.tc{background:var(--wh);border-radius:var(--r);box-shadow:var(--sh);
+  border:1px solid rgba(0,0,0,.06);margin-bottom:1rem}
+.tcbar{padding:10px 16px;border-bottom:1px solid rgba(0,0,0,.06);
+  display:flex;justify-content:space-between;align-items:center}
+.tcttl{font-family:'Syne',sans-serif;font-size:14px;font-weight:600;color:var(--gd)}
+.tscroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:500px}
+thead th{padding:8px 12px;text-align:left;font-size:11px;font-weight:600;color:var(--t3);
+  text-transform:uppercase;letter-spacing:.4px;background:var(--cr);
+  border-bottom:1px solid rgba(0,0,0,.07);white-space:nowrap}
+tbody td{padding:9px 12px;font-size:13px;color:var(--t1);border-bottom:1px solid rgba(0,0,0,.05);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#fafaf5}
+.er td{text-align:center;color:var(--t3);font-style:italic;padding:18px}
+
+/* delete confirm row */
+.delrow td{background:#fff0ef!important;padding:8px 12px!important}
+.delrow .delbox{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--red)}
+.ta{display:flex;gap:5px}
+
+/* ─── BADGES ─── */
+.bge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.bgok{background:#eafaf1;color:#196f3d}.bgwn{background:var(--redlt);color:var(--red)}
+.cbg{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:20px;font-size:12px;white-space:nowrap}
+
+/* ─── MODAL ─── */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.52);z-index:500;
+  display:flex;align-items:center;justify-content:center;padding:1rem}
+.ov.hide{display:none}
+.mb{background:var(--wh);border-radius:var(--r);padding:1.5rem;
+  width:100%;max-width:520px;box-shadow:var(--sh2)}
+.mtit{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--gd);
+  margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center}
+.mx{background:none;border:none;font-size:21px;cursor:pointer;color:var(--t3);padding:0 3px;line-height:1}
+.mx:hover{color:var(--t1)}
+.mgd{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:11px}
+.mf{grid-column:1/-1}
+.mft{display:flex;gap:8px;justify-content:flex-end}
+
+/* ─── BACKUP PAGE ─── */
+.bkg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.1rem}
+.bkc{background:var(--wh);border-radius:var(--r);box-shadow:var(--sh);border:1px solid rgba(0,0,0,.06);overflow:hidden}
+.bkh{padding:.85rem 1rem;background:var(--gd);display:flex;align-items:flex-start;gap:10px}
+.bkhi{font-size:22px}
+.bkht{font-family:'Syne',sans-serif;font-size:14px;font-weight:600;color:var(--cr)}
+.bkhs{font-size:11px;color:rgba(255,255,255,.42);margin-top:2px}
+.bkb{padding:.9rem 1rem}
+.bkst{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:11px}
+.bksi{background:var(--cr);border-radius:var(--rs);padding:6px 11px;font-size:13px;color:var(--t2)}
+.bksi strong{font-size:17px;font-family:'Syne',sans-serif;color:var(--gd);display:block}
+.bktip{margin-top:9px;font-size:12px;color:var(--t3);background:var(--cr);border-radius:var(--rs);padding:8px 11px;line-height:1.5}
+.dz{border:2px dashed rgba(45,90,52,.32);border-radius:var(--rs);padding:1.6rem 1rem;
+  text-align:center;cursor:pointer;transition:all .14s;background:var(--cr);font-size:13px}
+.dz:hover,.dz.drag{border-color:var(--gl);background:#eaf3de}
+.pvbox{background:var(--cr);border-radius:var(--rs);padding:10px 13px;font-size:13px;
+  border:1px solid rgba(0,0,0,.08);line-height:1.8;margin-top:9px}
+.bhit{display:flex;align-items:center;gap:10px;padding:9px 16px;
+  border-bottom:1px solid rgba(0,0,0,.05);font-size:13px}
+.bhit:last-child{border-bottom:none}
+.bhic{width:26px;height:26px;border-radius:50%;background:#eafaf1;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+
+/* ─── REPORT ─── */
+.rsg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.1rem}
+.rsc{background:var(--wh);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);border:1px solid rgba(0,0,0,.06)}
+.rsh{padding:9px 13px;font-family:'Syne',sans-serif;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
+.rsr{display:flex;justify-content:space-between;padding:7px 13px;border-bottom:1px solid rgba(0,0,0,.05);font-size:13px}
+.rsr:last-child{border-bottom:none}
+.rsv{font-weight:600}.rsv.red{color:var(--red)}
+
+/* ─── LOG ─── */
+.logit{display:flex;align-items:flex-start;gap:9px;padding:9px 16px;border-bottom:1px solid rgba(0,0,0,.05);font-size:13px}
+.logit:last-child{border-bottom:none}
+.logic{width:25px;height:25px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;margin-top:1px}
+.lcov{background:#e8f4fd}.lhav{background:#eafaf1}.lalt{background:var(--redlt)}
+.logt{flex:1;line-height:1.5}
+.logts{font-size:11px;color:var(--t3);white-space:nowrap}
+
+@media(max-width:860px){
+  .wrap{grid-template-columns:1fr}
+  .side{display:flex;gap:3px;overflow-x:auto;padding:.55rem;border-right:none;border-bottom:1px solid rgba(255,255,255,.06)}
+  .nlbl,.legbox{display:none}
+  .nbtn{white-space:nowrap}
+  .srow{grid-template-columns:1fr 1fr}
+  .fgrid{grid-template-columns:repeat(3,1fr)}
+  .fg2{grid-template-columns:1fr}
+  .bkg{grid-template-columns:1fr}
+  .rsg{grid-template-columns:1fr 1fr}
+}
+@media print{.side,.hdr{display:none}.wrap{grid-template-columns:1fr}.main{padding:1rem}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="hbrand">
+    <div class="hico">🍌</div>
+    <div><div class="htit">Banana Field Tracker</div><div class="hsub">12 rows · 888 plants · colour-band inventory</div></div>
+  </div>
+  <div class="hvals">
+    <div class="hv"><div class="hvn" id="hcov">0</div><div class="hvl">Covered</div></div>
+    <div class="hv"><div class="hvn" id="hharv">0</div><div class="hvl">Harvested</div></div>
+    <div class="hv"><div class="hvn" id="hmiss" style="color:#e74c3c">0</div><div class="hvl">Unaccounted</div></div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- SIDEBAR -->
+<nav class="side">
+  <div class="nlbl">Menu</div>
+  <button class="nbtn on" data-pg="dashboard"><span class="ni">📊</span>Dashboard</button>
+  <button class="nbtn"    data-pg="cover"    ><span class="ni">🏷️</span>Cover Blossom</button>
+  <button class="nbtn"    data-pg="harvest"  ><span class="ni">🌾</span>Harvest</button>
+  <button class="nbtn"    data-pg="report"   ><span class="ni">📋</span>Report</button>
+  <button class="nbtn"    data-pg="log"      ><span class="ni">📜</span>Activity Log</button>
+  <button class="nbtn"    data-pg="backup"   ><span class="ni">💾</span>Backup &amp; Restore</button>
+  <div class="legbox" id="legbox"><div class="nlbl">Colours</div></div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- DASHBOARD -->
+<div id="pg-dashboard" class="pg on">
+  <div class="ptit">📊 Dashboard</div>
+  <div class="srow">
+    <div class="sc scg"><div class="scl">Total plants</div><div class="scv">888</div><div class="scs">12 × 74</div></div>
+    <div class="sc scy"><div class="scl">Covered bunches</div><div class="scv" id="scov">0</div><div class="scs">All rows</div></div>
+    <div class="sc scb"><div class="scl">Harvested</div><div class="scv" id="sharv">0</div><div class="scs">Recorded</div></div>
+    <div class="sc scr"><div class="scl">Unaccounted</div><div class="scv red" id="smiss">0</div><div class="scs">Theft / error</div></div>
+  </div>
+  <div class="ban bw hide" id="talert"></div>
+  <div class="sh">All 12 rows — live status</div>
+  <div class="fgrid" id="fgrid"></div>
+</div>
+
+<!-- COVER BLOSSOM -->
+<div id="pg-cover" class="pg">
+  <div class="ptit">🏷️ Cover Blossom</div>
+  <div class="fc">
+    <div class="fg2">
+      <div class="fgi"><label class="fl">Row number</label><select class="fs" id="crow"></select></div>
+      <div class="fgi"><label class="fl">Number of bunches</label><input class="fi" type="number" id="cqty" min="1" max="74" placeholder="e.g. 7"></div>
+      <div class="fgi"><label class="fl">Week</label><input class="fi" type="week" id="cweek"></div>
+      <div class="fgi"><label class="fl">Notes (optional)</label><input class="fi" type="text" id="cnotes" placeholder="Any notes..."></div>
+      <div class="fgi full"><label class="fl">Colour band</label><div class="cpr" id="ccp"></div></div>
+    </div>
+    <div class="fa">
+      <button class="btn bp" id="btnAddCover">✓ Record Cover</button>
+      <button class="btn bs" id="btnClrCover">Clear</button>
+    </div>
+  </div>
+  <div class="ban hide" id="cfeed"></div>
+  <div class="tc">
+    <div class="tcbar"><span class="tcttl">Cover records</span><span style="font-size:12px;color:var(--t3)" id="ccnt">0 records</span></div>
+    <div class="tscroll">
+      <table>
+        <thead><tr><th>Row</th><th>Colour</th><th>Bunches</th><th>Week</th><th>Row total</th><th>Notes</th><th>Actions</th></tr></thead>
+        <tbody id="ctbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- HARVEST -->
+<div id="pg-harvest" class="pg">
+  <div class="ptit">🌾 Record Harvest</div>
+  <div class="fc">
+    <div class="fg2">
+      <div class="fgi"><label class="fl">Row number</label><select class="fs" id="hrow"></select></div>
+      <div class="fgi"><label class="fl">Bunches harvested</label><input class="fi" type="number" id="hqty" min="1" placeholder="e.g. 5"></div>
+      <div class="fgi"><label class="fl">Date</label><input class="fi" type="date" id="hdate"></div>
+      <div class="fgi"><label class="fl">Notes (optional)</label><input class="fi" type="text" id="hnotes" placeholder="Any notes..."></div>
+      <div class="fgi full"><label class="fl">Colour band</label><div class="cpr" id="hcp"></div></div>
+    </div>
+    <div class="fa">
+      <button class="btn bp" id="btnAddHarvest">✓ Record Harvest</button>
+      <button class="btn bs" id="btnClrHarvest">Clear</button>
+    </div>
+  </div>
+  <div class="ban hide" id="hfeed"></div>
+  <div class="ban hide" id="hdisc"></div>
+  <div class="tc">
+    <div class="tcbar"><span class="tcttl">Harvest records</span><span style="font-size:12px;color:var(--t3)" id="hcnt">0 records</span></div>
+    <div class="tscroll">
+      <table>
+        <thead><tr><th>Date</th><th>Row</th><th>Colour</th><th>Harvested</th><th>Covered total</th><th>Status</th><th>Notes</th><th>Actions</th></tr></thead>
+        <tbody id="htbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- REPORT -->
+<div id="pg-report" class="pg">
+  <div class="ptit">📋 Summary Report</div>
+  <div class="fa" style="margin-bottom:1rem">
+    <button class="btn bp" id="btnPrint">🖨️ Print</button>
+    <button class="btn bs" id="btnCSV">⬇ Export CSV</button>
+  </div>
+  <div class="rsg" id="rsgrid"></div>
+  <div class="tc">
+    <div class="tcbar"><span class="tcttl">Row × colour breakdown</span></div>
+    <div class="tscroll">
+      <table><thead><tr><th>Row</th><th>Colour</th><th>Covered</th><th>Harvested</th><th>Remaining</th><th>Status</th></tr></thead>
+      <tbody id="rtbody"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- LOG -->
+<div id="pg-log" class="pg">
+  <div class="ptit">📜 Activity Log</div>
+  <div class="tc">
+    <div class="tcbar">
+      <span class="tcttl">All activity</span>
+      <button class="bdsm" id="btnClearAll">🗑 Clear all data</button>
+    </div>
+    <div id="loglist"></div>
+  </div>
+</div>
+
+<!-- BACKUP & RESTORE -->
+<div id="pg-backup" class="pg">
+  <div class="ptit">💾 Backup &amp; Restore</div>
+  <div class="ban bi" id="bkremind">Checking backup status...</div>
+  <div class="bkg">
+    <div class="bkc">
+      <div class="bkh"><div class="bkhi">⬇️</div><div><div class="bkht">Download Backup</div><div class="bkhs">Save all data as a .json file</div></div></div>
+      <div class="bkb">
+        <div class="bkst" id="bkstats"></div>
+        <div class="fa" style="margin-top:10px">
+          <button class="btn bp" id="btnBkJSON">⬇ Download JSON</button>
+          <button class="btn bs" id="btnBkCSV">⬇ Download CSV</button>
+        </div>
+        <div class="bktip">💡 Send the backup to yourself on WhatsApp or save to Google Drive — safe even if you lose your phone.</div>
+      </div>
+    </div>
+    <div class="bkc">
+      <div class="bkh"><div class="bkhi">⬆️</div><div><div class="bkht">Restore from Backup</div><div class="bkhs">Import a previously saved .json file</div></div></div>
+      <div class="bkb">
+        <div class="dz" id="dropzone">
+          <div style="font-size:28px;margin-bottom:7px">📂</div>
+          <div style="font-weight:600;color:var(--gm);margin-bottom:3px">Click to choose file</div>
+          <div style="font-size:12px;color:var(--t3)">or drag &amp; drop your .json backup here</div>
+          <input type="file" id="bkfile" accept=".json" style="display:none">
+        </div>
+        <div class="ban hide" id="bkmsg" style="margin-top:9px;margin-bottom:0"></div>
+        <div id="bkprev" style="display:none">
+          <div class="pvbox" id="bkprevcont"></div>
+          <div class="fa" style="margin-top:9px">
+            <button class="btn bp" id="btnConfirmRestore">✓ Yes, restore this backup</button>
+            <button class="btn bs" id="btnCancelRestore">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sh" style="margin-top:1rem">Backup history (this session)</div>
+  <div class="tc"><div id="bkhist"><div style="padding:16px;text-align:center;font-size:13px;color:var(--t3)">No backups yet this session.</div></div></div>
+</div>
+
+</main>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="ov hide" id="modal">
+  <div class="mb">
+    <div class="mtit"><span id="modaltit">Edit record</span><button class="mx" id="btnModalClose">✕</button></div>
+    <div id="mfc">
+      <div class="mgd">
+        <div class="fgi"><label class="fl">Row</label><select class="fs" id="mcrow"></select></div>
+        <div class="fgi"><label class="fl">Bunches</label><input class="fi" type="number" id="mcqty" min="1" max="74"></div>
+        <div class="fgi"><label class="fl">Week</label><input class="fi" type="week" id="mcweek"></div>
+        <div class="fgi"><label class="fl">Notes</label><input class="fi" type="text" id="mcnotes"></div>
+        <div class="fgi mf"><label class="fl">Colour band</label><div class="cpr" id="mccp"></div></div>
+      </div>
+    </div>
+    <div id="mfh" style="display:none">
+      <div class="mgd">
+        <div class="fgi"><label class="fl">Row</label><select class="fs" id="mhrow"></select></div>
+        <div class="fgi"><label class="fl">Bunches</label><input class="fi" type="number" id="mhqty" min="1"></div>
+        <div class="fgi"><label class="fl">Date</label><input class="fi" type="date" id="mhdate"></div>
+        <div class="fgi"><label class="fl">Notes</label><input class="fi" type="text" id="mhnotes"></div>
+        <div class="fgi mf"><label class="fl">Colour band</label><div class="cpr" id="mhcp"></div></div>
+      </div>
+    </div>
+    <div class="mft">
+      <button class="btn bs" id="btnModalCancel">Cancel</button>
+      <button class="btn bp" id="btnModalSave">Save changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════
+   BANANA FIELD TRACKER — clean rewrite
+   Key design: ALL button wiring via addEventListener.
+   Delete uses inline confirm row, not window.confirm.
+   IDs are simple integers. No inline onclick anywhere.
+══════════════════════════════════════════════════ */
+
+var ROWS=12, PPR=74;
+var COLORS=['red','green','black','ash','yellow','white','brown','blue'];
+var CC ={red:'#e24b4a',green:'#4a8c54',black:'#2c2c2a',ash:'#888780',yellow:'#ef9f27',white:'#c5c0b8',brown:'#7a4f2a',blue:'#378add'};
+var CBG={red:'#fde8e6',green:'#eaf3de',black:'#f1f0ee',ash:'#f1f0ee',yellow:'#faeeda',white:'#f5f5f0',brown:'#fbeee0',blue:'#e6f1fb'};
+var CT ={red:'#a32d2d',green:'#2d5a34',black:'#3a3a35',ash:'#4a4a40',yellow:'#7a5200',white:'#4a4a40',brown:'#5c3d1e',blue:'#1a5276'};
+
+/* ── STATE ── */
+var covers=[], harvests=[], alog=[];
+var nextId=1;
+var selC='green', selH='green', selMC='green', selMH='green';
+var editMode=null, editId=null;
+var pendingRestore=null, bkHist=[];
+
+/* ── STORAGE ── */
+function save(){
+  try{
+    localStorage.setItem('bft_c', JSON.stringify(covers));
+    localStorage.setItem('bft_h', JSON.stringify(harvests));
+    localStorage.setItem('bft_l', JSON.stringify(alog));
+    localStorage.setItem('bft_id',String(nextId));
+  }catch(e){}
+}
+function load(){
+  try{
+    covers  =JSON.parse(localStorage.getItem('bft_c')||'[]');
+    harvests=JSON.parse(localStorage.getItem('bft_h')||'[]');
+    alog    =JSON.parse(localStorage.getItem('bft_l')||'[]');
+    nextId  =parseInt(localStorage.getItem('bft_id')||'1',10)||1;
+    /* ensure all IDs are numbers */
+    covers.forEach(function(r){r.id=Number(r.id)||nextId++;});
+    harvests.forEach(function(r){r.id=Number(r.id)||nextId++;});
+  }catch(e){covers=[];harvests=[];alog=[];nextId=1;}
+}
+function mkId(){return nextId++;}
+
+/* ── UTILS ── */
+function covFor(row,col){var s=0;for(var i=0;i<covers.length;i++)if(covers[i].row==row&&covers[i].color==col)s+=covers[i].qty;return s;}
+function harvFor(row,col){var s=0;for(var i=0;i<harvests.length;i++)if(harvests[i].row==row&&harvests[i].color==col)s+=harvests[i].qty;return s;}
+function totCov(){var s=0;for(var i=0;i<covers.length;i++)s+=covers[i].qty;return s;}
+function totHarv(){var s=0;for(var i=0;i<harvests.length;i++)s+=harvests[i].qty;return s;}
+function totMiss(){var m=0;for(var ci=0;ci<COLORS.length;ci++)for(var r=1;r<=ROWS;r++){var h=harvFor(r,COLORS[ci]),c=covFor(r,COLORS[ci]);if(h>c)m+=h-c;}return m;}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function dot(col,sz){sz=sz||10;return '<span style="display:inline-block;width:'+sz+'px;height:'+sz+'px;border-radius:50%;background:'+CC[col]+';border:1.5px solid rgba(0,0,0,.11);vertical-align:middle;flex-shrink:0"></span>';}
+function badge(col){return '<span class="cbg" style="background:'+CBG[col]+';color:'+CT[col]+'">'+dot(col,8)+' '+cap(col)+'</span>';}
+function isoWeek(){var d=new Date(),dt=new Date(d);dt.setHours(0,0,0,0);dt.setDate(dt.getDate()+4-(dt.getDay()||7));var y=new Date(dt.getFullYear(),0,1),w=Math.ceil((((dt-y)/86400000)+1)/7);return dt.getFullYear()+'-W'+(w<10?'0'+w:w);}
+function todayStr(){return new Date().toISOString().split('T')[0];}
+function nowStr(){return new Date().toLocaleString('en-GB',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'});}
+function dlFile(content,fname,mime){
+  var b=new Blob([content],{type:mime||'text/plain'});
+  var u=URL.createObjectURL(b);
+  var a=document.createElement('a');
+  a.href=u;a.download=fname;a.style.display='none';
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(u);},800);
+}
+function showBan(id,msg,type){
+  var el=document.getElementById(id);if(!el)return;
+  el.textContent=msg;
+  el.className='ban '+(type==='w'?'bw':type==='ok'?'bo':'bi');
+  if(type==='ok')setTimeout(function(){el.className='ban hide';},4000);
+}
+
+/* ── COLOUR PICKERS ── */
+function buildCP(cid,getF,setF){
+  var el=document.getElementById(cid);if(!el)return;el.innerHTML='';
+  COLORS.forEach(function(col){
+    var d=document.createElement('div');
+    d.className='co'+(col===getF()?' on':'');
+    d.innerHTML='<span class="cod" style="background:'+CC[col]+';border:1px solid rgba(0,0,0,.13)"></span>'+cap(col);
+    d.addEventListener('click',function(){setF(col);buildCP(cid,getF,setF);});
+    el.appendChild(d);
+  });
+}
+function initPickers(){
+  buildCP('ccp', function(){return selC;},  function(c){selC=c;});
+  buildCP('hcp', function(){return selH;},  function(c){selH=c;});
+  buildCP('mccp',function(){return selMC;}, function(c){selMC=c;});
+  buildCP('mhcp',function(){return selMH;}, function(c){selMH=c;});
+}
+
+/* ── ROW SELECTS ── */
+function fillSel(id){
+  var el=document.getElementById(id);if(!el)return;el.innerHTML='';
+  for(var i=1;i<=ROWS;i++){var o=document.createElement('option');o.value=i;o.textContent='Row '+i;el.appendChild(o);}
+}
+
+/* ── NAV ── */
+function showPg(id){
+  document.querySelectorAll('.pg').forEach(function(p){p.classList.remove('on');});
+  document.querySelectorAll('.nbtn').forEach(function(b){b.classList.remove('on');});
+  var pg=document.getElementById('pg-'+id);if(pg)pg.classList.add('on');
+  var btn=document.querySelector('.nbtn[data-pg="'+id+'"]');if(btn)btn.classList.add('on');
+  if(id==='backup')renderBackup();
+}
+
+/* ── ADD COVER ── */
+function addCover(){
+  var row=parseInt(document.getElementById('crow').value,10);
+  var qty=parseInt(document.getElementById('cqty').value,10);
+  var week=document.getElementById('cweek').value;
+  var notes=document.getElementById('cnotes').value.trim();
+  var col=selC;
+  if(!qty||qty<1){showBan('cfeed','Please enter number of bunches.','w');return;}
+  var exist=covFor(row,col);
+  if(exist+qty>PPR){showBan('cfeed','Row '+row+' max '+PPR+'. Already '+exist+' with '+cap(col)+'. Can add max '+(PPR-exist)+'.','w');return;}
+  covers.push({id:mkId(),row:row,color:col,qty:qty,week:week,notes:notes,ts:nowStr()});
+  alog.unshift({type:'cover',msg:'Row '+row+': covered '+qty+' bunch'+(qty>1?'es':'')+' with '+cap(col)+' ('+week+')',ts:nowStr()});
+  save();render();
+  showBan('cfeed','✓ Recorded: '+qty+' bunches in Row '+row+' with '+cap(col)+'.','ok');
+  document.getElementById('cqty').value='';
+  document.getElementById('cnotes').value='';
+}
+
+/* ── ADD HARVEST ── */
+function addHarvest(){
+  var row=parseInt(document.getElementById('hrow').value,10);
+  var qty=parseInt(document.getElementById('hqty').value,10);
+  var date=document.getElementById('hdate').value;
+  var notes=document.getElementById('hnotes').value.trim();
+  var col=selH;
+  if(!qty||qty<1){showBan('hfeed','Please enter number of bunches harvested.','w');return;}
+  var cv=covFor(row,col),prev=harvFor(row,col);
+  harvests.push({id:mkId(),row:row,color:col,qty:qty,date:date,notes:notes,ts:nowStr()});
+  var newH=prev+qty,isAl=newH>cv;
+  alog.unshift({type:isAl?'alert':'harvest',
+    msg:isAl?'⚠ Row '+row+' '+cap(col)+': '+newH+' harvested vs '+cv+' covered — '+(newH-cv)+' UNACCOUNTED'
+      :'Row '+row+': harvested '+qty+' '+cap(col)+' bunch'+(qty>1?'es':''),ts:nowStr()});
+  save();render();
+  if(isAl){
+    showBan('hdisc','⚠ WARNING: Row '+row+' '+cap(col)+' — '+newH+' harvested but only '+cv+' covered. '+(newH-cv)+' unaccounted. Possible theft.','w');
+    document.getElementById('hfeed').className='ban hide';
+  } else {
+    document.getElementById('hdisc').className='ban hide';
+    showBan('hfeed','✓ Recorded: '+qty+' bunches harvested from Row '+row+' ('+cap(col)+').','ok');
+  }
+  document.getElementById('hqty').value='';
+  document.getElementById('hnotes').value='';
+}
+
+/* ════════════════════════════════════════════════
+   DELETE — uses an inline confirm row in the table
+   (avoids window.confirm which can be blocked)
+════════════════════════════════════════════════ */
+var pendingDelType=null, pendingDelId=null;
+
+function askDeleteCover(id){
+  pendingDelType='cover'; pendingDelId=id;
+  renderCoverTbl(); /* re-renders with confirm row visible */
+}
+function askDeleteHarvest(id){
+  pendingDelType='harvest'; pendingDelId=id;
+  renderHarvestTbl();
+}
+function cancelDelete(){
+  pendingDelType=null; pendingDelId=null;
+  renderCoverTbl(); renderHarvestTbl();
+}
+function confirmDelete(){
+  if(pendingDelType==='cover'){
+    covers=covers.filter(function(c){return c.id!==pendingDelId;});
+    alog.unshift({type:'cover',msg:'Cover record deleted',ts:nowStr()});
+  } else {
+    harvests=harvests.filter(function(h){return h.id!==pendingDelId;});
+    alog.unshift({type:'harvest',msg:'Harvest record deleted',ts:nowStr()});
+  }
+  pendingDelType=null; pendingDelId=null;
+  save(); render();
+}
+
+/* ── EDIT ── */
+function openEditCover(id){
+  var r=null;for(var i=0;i<covers.length;i++)if(covers[i].id===id){r=covers[i];break;}
+  if(!r)return;
+  editMode='cover';editId=id;
+  document.getElementById('modaltit').textContent='Edit Cover Record';
+  document.getElementById('mfc').style.display='';
+  document.getElementById('mfh').style.display='none';
+  document.getElementById('mcrow').value=r.row;
+  document.getElementById('mcqty').value=r.qty;
+  document.getElementById('mcweek').value=r.week||'';
+  document.getElementById('mcnotes').value=r.notes||'';
+  selMC=r.color;buildCP('mccp',function(){return selMC;},function(c){selMC=c;});
+  document.getElementById('modal').classList.remove('hide');
+}
+function openEditHarvest(id){
+  var r=null;for(var i=0;i<harvests.length;i++)if(harvests[i].id===id){r=harvests[i];break;}
+  if(!r)return;
+  editMode='harvest';editId=id;
+  document.getElementById('modaltit').textContent='Edit Harvest Record';
+  document.getElementById('mfc').style.display='none';
+  document.getElementById('mfh').style.display='';
+  document.getElementById('mhrow').value=r.row;
+  document.getElementById('mhqty').value=r.qty;
+  document.getElementById('mhdate').value=r.date||'';
+  document.getElementById('mhnotes').value=r.notes||'';
+  selMH=r.color;buildCP('mhcp',function(){return selMH;},function(c){selMH=c;});
+  document.getElementById('modal').classList.remove('hide');
+}
+function saveEdit(){
+  if(editMode==='cover'){
+    var row=parseInt(document.getElementById('mcrow').value,10);
+    var qty=parseInt(document.getElementById('mcqty').value,10);
+    var week=document.getElementById('mcweek').value;
+    var notes=document.getElementById('mcnotes').value.trim();
+    var col=selMC;
+    if(!qty||qty<1){alert('Enter a valid number of bunches.');return;}
+    var others=0;for(var i=0;i<covers.length;i++)if(covers[i].row==row&&covers[i].color==col&&covers[i].id!==editId)others+=covers[i].qty;
+    if(others+qty>PPR){alert('Would exceed '+PPR+' for Row '+row+' '+cap(col)+'. Others: '+others+'.');return;}
+    for(var i=0;i<covers.length;i++)if(covers[i].id===editId){covers[i]=Object.assign({},covers[i],{row:row,color:col,qty:qty,week:week,notes:notes});break;}
+    alog.unshift({type:'cover',msg:'Cover edited — Row '+row+', '+cap(col)+', '+qty+' bunches',ts:nowStr()});
+  } else {
+    var row=parseInt(document.getElementById('mhrow').value,10);
+    var qty=parseInt(document.getElementById('mhqty').value,10);
+    var date=document.getElementById('mhdate').value;
+    var notes=document.getElementById('mhnotes').value.trim();
+    var col=selMH;
+    if(!qty||qty<1){alert('Enter a valid number of bunches.');return;}
+    for(var i=0;i<harvests.length;i++)if(harvests[i].id===editId){harvests[i]=Object.assign({},harvests[i],{row:row,color:col,qty:qty,date:date,notes:notes});break;}
+    alog.unshift({type:'harvest',msg:'Harvest edited — Row '+row+', '+cap(col)+', '+qty+' bunches',ts:nowStr()});
+  }
+  closeModal();save();render();
+}
+function closeModal(){document.getElementById('modal').classList.add('hide');editMode=null;editId=null;}
+
+/* ── EXPORT ── */
+function exportCSV(){
+  var rows=['Type,Row,Colour,Bunches,Week/Date,Notes,Timestamp'];
+  for(var i=0;i<covers.length;i++){var c=covers[i];rows.push('Cover,'+c.row+','+c.color+','+c.qty+','+(c.week||'')+','+(c.notes||'').replace(/,/g,' ')+','+c.ts);}
+  for(var i=0;i<harvests.length;i++){var h=harvests[i];rows.push('Harvest,'+h.row+','+h.color+','+h.qty+','+(h.date||'')+','+(h.notes||'').replace(/,/g,' ')+','+h.ts);}
+  dlFile(rows.join('\n'),'banana_field_'+todayStr()+'.csv','text/csv');
+}
+function doBackupJSON(){
+  if(!covers.length&&!harvests.length){showBan('bkmsg','No data to backup yet.','w');return;}
+  var pay={version:5,app:'BananaFieldTracker',exportedAt:new Date().toISOString(),
+    exportedAtReadable:nowStr(),covers:covers,harvests:harvests,activityLog:alog};
+  var fname='banana_backup_'+todayStr()+'_'+new Date().toTimeString().slice(0,5).replace(':','')+'.json';
+  dlFile(JSON.stringify(pay,null,2),fname,'application/json');
+  bkHist.unshift({ts:nowStr(),file:fname,covers:covers.length,harvests:harvests.length});
+  alog.unshift({type:'cover',msg:'Backup downloaded: '+fname,ts:nowStr()});
+  try{localStorage.setItem('bft_lastbk',new Date().toISOString());}catch(e){}
+  save();renderBackup();
+}
+function readRestoreFile(file){
+  if(!file)return;
+  if(!file.name.toLowerCase().endsWith('.json')){showBan('bkmsg','Please choose a .json backup file.','w');return;}
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    try{
+      var d=JSON.parse(ev.target.result);
+      if(!Array.isArray(d.covers)||!Array.isArray(d.harvests)){showBan('bkmsg','Not a valid backup file.','w');document.getElementById('bkprev').style.display='none';return;}
+      pendingRestore=d;
+      document.getElementById('bkprevcont').innerHTML='<strong>File: '+file.name+'</strong><br>'
+        +'Exported: '+(d.exportedAtReadable||d.exportedAt||'unknown')+'<br>'
+        +'Cover records: <strong>'+d.covers.length+'</strong> &nbsp;|&nbsp; Harvest records: <strong>'+d.harvests.length+'</strong><br>'
+        +'<span style="color:var(--red);font-size:12px">⚠ Will REPLACE current data. Your data will be auto-saved first.</span>';
+      document.getElementById('bkprev').style.display='block';
+      showBan('bkmsg','File loaded — review below, then click Restore.','ok');
+    }catch(err){showBan('bkmsg','Could not read file.','w');document.getElementById('bkprev').style.display='none';}
+  };
+  reader.readAsText(file);
+}
+function confirmRestore(){
+  if(!pendingRestore)return;
+  if(covers.length||harvests.length){
+    var s={version:5,app:'BananaFieldTracker',exportedAt:new Date().toISOString(),
+      exportedAtReadable:'Auto-backup before restore '+nowStr(),covers:covers,harvests:harvests,activityLog:alog};
+    dlFile(JSON.stringify(s,null,2),'banana_AUTO_BACKUP_'+todayStr()+'.json','application/json');
+  }
+  covers=pendingRestore.covers||[];
+  harvests=pendingRestore.harvests||[];
+  alog=pendingRestore.activityLog||[];
+  nextId=1;
+  covers.forEach(function(r){r.id=Number(r.id)||0;if(r.id>=nextId)nextId=r.id+1;});
+  harvests.forEach(function(r){r.id=Number(r.id)||0;if(r.id>=nextId)nextId=r.id+1;});
+  alog.unshift({type:'cover',msg:'Data restored from backup',ts:nowStr()});
+  save();render();pendingRestore=null;
+  document.getElementById('bkprev').style.display='none';
+  showBan('bkmsg','✓ Data restored successfully!','ok');
+  renderBackup();
+}
+function cancelRestore(){
+  pendingRestore=null;
+  document.getElementById('bkprev').style.display='none';
+  document.getElementById('bkmsg').className='ban hide';
+}
+
+/* ════════ RENDER ════════ */
+function render(){
+  var cv=totCov(),hv=totHarv(),mv=totMiss();
+  document.getElementById('hcov').textContent=cv;
+  document.getElementById('hharv').textContent=hv;
+  document.getElementById('hmiss').textContent=mv;
+  document.getElementById('scov').textContent=cv;
+  document.getElementById('sharv').textContent=hv;
+  document.getElementById('smiss').textContent=mv;
+  var ta=document.getElementById('talert');
+  if(mv>0){ta.className='ban bw';ta.innerHTML='⚠ <strong>'+mv+' bunch'+(mv>1?'es':'')+' unaccounted</strong> — harvested more than covered. Check Report and Activity Log. Possible theft.';}
+  else ta.className='ban bw hide';
+  renderField();renderCoverTbl();renderHarvestTbl();renderReport();renderLog();renderLegend();
+}
+
+function renderField(){
+  var g=document.getElementById('fgrid');g.innerHTML='';
+  for(var r=1;r<=ROWS;r++){
+    var cm={};
+    for(var i=0;i<covers.length;i++){var c=covers[i];if(c.row==r){if(!cm[c.color])cm[c.color]={cv:0,hv:0};cm[c.color].cv+=c.qty;}}
+    for(var i=0;i<harvests.length;i++){var h=harvests[i];if(h.row==r){if(!cm[h.color])cm[h.color]={cv:0,hv:0};cm[h.color].hv+=h.qty;}}
+    var ha=false,tc=0,th=0;
+    for(var k in cm){if(cm[k].hv>cm[k].cv)ha=true;tc+=cm[k].cv;th+=cm[k].hv;}
+    var div=document.createElement('div');div.className='rc'+(ha?' wa':'');
+    var cols='',ks=Object.keys(cm);
+    if(!ks.length)cols='<div class="rce">No records</div>';
+    else for(var ki=0;ki<ks.length;ki++){var k=ks[ki];cols+='<div class="rcrow"><span class="mdot" style="background:'+CC[k]+'"></span><span style="color:'+CT[k]+'">'+cap(k)+'</span><span style="margin-left:auto;color:var(--t3)">'+cm[k].cv+'▸'+cm[k].hv+(cm[k].hv>cm[k].cv?' ⚠':'')+'</span></div>';}
+    div.innerHTML='<div class="rch">Row '+r+' <span class="rcd"></span></div>'+cols+(ks.length?'<div class="rcft"><span>Cov:'+tc+'</span><span>Harv:'+th+'</span></div>':'');
+    g.appendChild(div);
+  }
+}
+
+function renderCoverTbl(){
+  var tb=document.getElementById('ctbody');
+  document.getElementById('ccnt').textContent=covers.length+' record'+(covers.length!==1?'s':'');
+  if(!covers.length){tb.innerHTML='<tr class="er"><td colspan="7">No cover records yet.</td></tr>';return;}
+  var html='';
+  var rev=covers.slice().reverse();
+  for(var i=0;i<rev.length;i++){
+    var c=rev[i], tot=covFor(c.row,c.color);
+    var isDelRow=(pendingDelType==='cover'&&pendingDelId===c.id);
+    if(isDelRow){
+      html+='<tr class="delrow"><td colspan="7">'
+        +'<div class="delbox">⚠ Delete this record? (Row '+c.row+', '+cap(c.color)+', '+c.qty+' bunches)'
+        +'<button class="btn bp sm" data-act="confirmDel">Yes, delete</button>'
+        +'<button class="btn bs sm" data-act="cancelDel">Cancel</button>'
+        +'</div></td></tr>';
+    } else {
+      html+='<tr>'
+        +'<td><strong>Row '+c.row+'</strong></td>'
+        +'<td>'+badge(c.color)+'</td>'
+        +'<td>'+c.qty+'</td>'
+        +'<td>'+(c.week||'—')+'</td>'
+        +'<td>'+tot+' / '+PPR+'</td>'
+        +'<td style="color:var(--t3)">'+(c.notes||'—')+'</td>'
+        +'<td><div class="ta">'
+          +'<button class="btn be sm" data-act="editCover" data-id="'+c.id+'">✏ Edit</button>'
+          +'<button class="btn bd sm" data-act="delCover"  data-id="'+c.id+'">✕ Delete</button>'
+        +'</div></td></tr>';
+    }
+  }
+  tb.innerHTML=html;
+  /* wire buttons — no inline onclick needed */
+  wireTableBtns(tb);
+}
+
+function renderHarvestTbl(){
+  var tb=document.getElementById('htbody');
+  document.getElementById('hcnt').textContent=harvests.length+' record'+(harvests.length!==1?'s':'');
+  if(!harvests.length){tb.innerHTML='<tr class="er"><td colspan="8">No harvest records yet.</td></tr>';return;}
+  var html='';
+  var rev=harvests.slice().reverse();
+  for(var i=0;i<rev.length;i++){
+    var h=rev[i], cv=covFor(h.row,h.color), hv=harvFor(h.row,h.color), ok=hv<=cv;
+    var isDelRow=(pendingDelType==='harvest'&&pendingDelId===h.id);
+    if(isDelRow){
+      html+='<tr class="delrow"><td colspan="8">'
+        +'<div class="delbox">⚠ Delete this record? (Row '+h.row+', '+cap(h.color)+', '+h.qty+' bunches, '+h.date+')'
+        +'<button class="btn bp sm" data-act="confirmDel">Yes, delete</button>'
+        +'<button class="btn bs sm" data-act="cancelDel">Cancel</button>'
+        +'</div></td></tr>';
+    } else {
+      html+='<tr'+(ok?'':' style="background:#fff8f7"')+'>'
+        +'<td>'+(h.date||'—')+'</td>'
+        +'<td><strong>Row '+h.row+'</strong></td>'
+        +'<td>'+badge(h.color)+'</td>'
+        +'<td>'+h.qty+'</td>'
+        +'<td>'+cv+'</td>'
+        +'<td>'+(ok?'<span class="bge bgok">✓ OK</span>':'<span class="bge bgwn">⚠ Over</span>')+'</td>'
+        +'<td style="color:var(--t3)">'+(h.notes||'—')+'</td>'
+        +'<td><div class="ta">'
+          +'<button class="btn be sm" data-act="editHarvest" data-id="'+h.id+'">✏ Edit</button>'
+          +'<button class="btn bd sm" data-act="delHarvest"  data-id="'+h.id+'">✕ Delete</button>'
+        +'</div></td></tr>';
+    }
+  }
+  tb.innerHTML=html;
+  wireTableBtns(tb);
+}
+
+/* Wire all data-act buttons inside a tbody after innerHTML is set */
+function wireTableBtns(tb){
+  var btns=tb.querySelectorAll('[data-act]');
+  for(var i=0;i<btns.length;i++){
+    (function(btn){
+      btn.addEventListener('click',function(e){
+        e.stopPropagation();
+        var act=btn.getAttribute('data-act');
+        var id=btn.getAttribute('data-id');
+        var numId=id!==null?Number(id):null;
+        if(act==='delCover')    askDeleteCover(numId);
+        if(act==='delHarvest')  askDeleteHarvest(numId);
+        if(act==='editCover')   openEditCover(numId);
+        if(act==='editHarvest') openEditHarvest(numId);
+        if(act==='confirmDel')  confirmDelete();
+        if(act==='cancelDel')   cancelDelete();
+      });
+    })(btns[i]);
+  }
+}
+
+function renderReport(){
+  var sg=document.getElementById('rsgrid');sg.innerHTML='';
+  for(var ci=0;ci<COLORS.length;ci++){
+    var col=COLORS[ci],cv=0,hv=0;
+    for(var i=0;i<covers.length;i++)if(covers[i].color==col)cv+=covers[i].qty;
+    for(var i=0;i<harvests.length;i++)if(harvests[i].color==col)hv+=harvests[i].qty;
+    if(!cv&&!hv)continue;
+    var miss=Math.max(0,hv-cv);
+    var div=document.createElement('div');div.className='rsc';
+    var tc=(col==='white'||col==='yellow'||col==='ash')?'#2c2c2a':'#fff';
+    div.innerHTML='<div class="rsh" style="background:'+CC[col]+';color:'+tc+'">'+dot(col,12)+' '+cap(col)+' band</div>'
+      +'<div class="rsr"><span>Covered</span><span class="rsv">'+cv+'</span></div>'
+      +'<div class="rsr"><span>Harvested</span><span class="rsv">'+hv+'</span></div>'
+      +'<div class="rsr"><span>Remaining</span><span class="rsv">'+Math.max(0,cv-hv)+'</span></div>'
+      +'<div class="rsr"><span>Unaccounted</span><span class="rsv'+(miss>0?' red':'')+'">'+miss+'</span></div>';
+    sg.appendChild(div);
+  }
+  if(!sg.children.length)sg.innerHTML='<div style="color:var(--t3);font-size:13px">No data yet.</div>';
+  var rt=document.getElementById('rtbody');rt.innerHTML='';var any=false;
+  for(var r=1;r<=ROWS;r++){
+    for(var ci=0;ci<COLORS.length;ci++){
+      var col=COLORS[ci],cv=covFor(r,col),hv=harvFor(r,col);
+      if(!cv&&!hv)continue;any=true;
+      var over=hv>cv;
+      rt.innerHTML+='<tr'+(over?' style="background:#fff8f7"':'')+'>'
+        +'<td><strong>Row '+r+'</strong></td><td>'+badge(col)+'</td>'
+        +'<td>'+cv+'</td><td>'+hv+'</td><td>'+Math.max(0,cv-hv)+'</td>'
+        +'<td>'+(over?'<span class="bge bgwn">⚠ '+(hv-cv)+' over</span>':'<span class="bge bgok">OK</span>')+'</td></tr>';
+    }
+  }
+  if(!any)rt.innerHTML='<tr class="er"><td colspan="6">No data yet.</td></tr>';
+}
+
+function renderLog(){
+  var el=document.getElementById('loglist');
+  if(!alog.length){el.innerHTML='<div style="padding:16px;text-align:center;font-size:13px;color:var(--t3)">No activity yet.</div>';return;}
+  var html='';
+  var icons={cover:'🏷️',harvest:'🌾',alert:'⚠️'};
+  var cls={cover:'lcov',harvest:'lhav',alert:'lalt'};
+  for(var i=0;i<alog.length;i++){
+    var l=alog[i];
+    html+='<div class="logit"><div class="logic '+(cls[l.type]||'lhav')+'">'+(icons[l.type]||'📝')+'</div>'
+      +'<div class="logt">'+l.msg+'</div><div class="logts">'+l.ts+'</div></div>';
+  }
+  el.innerHTML=html;
+}
+
+function renderLegend(){
+  var el=document.getElementById('legbox');el.innerHTML='<div class="nlbl">Colours</div>';
+  for(var ci=0;ci<COLORS.length;ci++){
+    var col=COLORS[ci],n=0;
+    for(var i=0;i<covers.length;i++)if(covers[i].color==col)n+=covers[i].qty;
+    var d=document.createElement('div');d.className='litem';
+    d.innerHTML='<span class="ldot" style="background:'+CC[col]+'"></span>'+cap(col)+'<span class="lcnt">'+n+'</span>';
+    el.appendChild(d);
+  }
+}
+
+function renderBackup(){
+  var rem=document.getElementById('bkremind');
+  var lastBk=null;try{lastBk=localStorage.getItem('bft_lastbk');}catch(e){}
+  if(!lastBk){
+    rem.className='ban bw';
+    rem.innerHTML='⚠ <strong>No backup yet!</strong> If browser data is cleared, all records will be lost. Download a backup now.';
+  } else {
+    var d=new Date(lastBk),days=Math.floor((new Date()-d)/86400000);
+    if(days>=7){rem.className='ban bw';rem.innerHTML='⚠ Last backup was <strong>'+days+' days ago</strong>. Please download a fresh backup.';}
+    else{rem.className='ban bo';rem.innerHTML='✓ Last backup: <strong>'+d.toLocaleDateString()+' '+d.toLocaleTimeString()+'</strong> — up to date.';}
+  }
+  var bs=document.getElementById('bkstats');
+  bs.innerHTML='<div class="bksi"><strong>'+covers.length+'</strong>Cover records</div>'
+    +'<div class="bksi"><strong>'+harvests.length+'</strong>Harvest records</div>'
+    +'<div class="bksi"><strong>'+totCov()+'</strong>Bunches covered</div>'
+    +'<div class="bksi"><strong>'+totHarv()+'</strong>Bunches harvested</div>';
+  var hl=document.getElementById('bkhist');
+  if(!bkHist.length){hl.innerHTML='<div style="padding:16px;text-align:center;font-size:13px;color:var(--t3)">No backups this session.</div>';return;}
+  hl.innerHTML=bkHist.map(function(b){
+    return '<div class="bhit"><div class="bhic">💾</div><div style="flex:1"><strong>'+b.file+'</strong><br>'
+      +'<span style="font-size:11px;color:var(--t3)">'+b.covers+' cover · '+b.harvests+' harvest records</span></div>'
+      +'<div style="font-size:11px;color:var(--t3)">'+b.ts+'</div></div>';
+  }).join('');
+}
+
+/* ════════ BOOT — wire all static buttons once DOM ready ════════ */
+document.addEventListener('DOMContentLoaded',function(){
+
+  /* selects */
+  fillSel('crow');fillSel('hrow');fillSel('mcrow');fillSel('mhrow');
+  document.getElementById('cweek').value=isoWeek();
+  document.getElementById('hdate').value=todayStr();
+  initPickers();
+
+  /* nav */
+  document.querySelectorAll('.nbtn').forEach(function(b){
+    b.addEventListener('click',function(){showPg(b.getAttribute('data-pg'));});
+  });
+
+  /* cover form */
+  document.getElementById('btnAddCover').addEventListener('click',addCover);
+  document.getElementById('btnClrCover').addEventListener('click',function(){
+    document.getElementById('cqty').value='';
+    document.getElementById('cnotes').value='';
+    document.getElementById('cfeed').className='ban hide';
+  });
+
+  /* harvest form */
+  document.getElementById('btnAddHarvest').addEventListener('click',addHarvest);
+  document.getElementById('btnClrHarvest').addEventListener('click',function(){
+    document.getElementById('hqty').value='';
+    document.getElementById('hnotes').value='';
+    document.getElementById('hfeed').className='ban hide';
+    document.getElementById('hdisc').className='ban hide';
+  });
+
+  /* report */
+  document.getElementById('btnPrint').addEventListener('click',function(){window.print();});
+  document.getElementById('btnCSV').addEventListener('click',exportCSV);
+
+  /* log */
+  document.getElementById('btnClearAll').addEventListener('click',function(){
+    if(!covers.length&&!harvests.length){return;}
+    /* show inline confirm instead of window.confirm */
+    var btn=document.getElementById('btnClearAll');
+    if(btn.getAttribute('data-armed')){
+      covers=[];harvests=[];alog=[];save();render();
+      btn.removeAttribute('data-armed');
+      btn.textContent='🗑 Clear all data';
+      btn.className='bdsm';
+    } else {
+      btn.setAttribute('data-armed','1');
+      btn.textContent='⚠ Tap again to confirm delete ALL';
+      btn.style.background='var(--red)';btn.style.color='#fff';
+      setTimeout(function(){btn.removeAttribute('data-armed');btn.textContent='🗑 Clear all data';btn.style.background='';btn.style.color='';},4000);
+    }
+  });
+
+  /* backup */
+  document.getElementById('btnBkJSON').addEventListener('click',doBackupJSON);
+  document.getElementById('btnBkCSV').addEventListener('click',exportCSV);
+  document.getElementById('btnConfirmRestore').addEventListener('click',confirmRestore);
+  document.getElementById('btnCancelRestore').addEventListener('click',cancelRestore);
+
+  /* file input */
+  var bkfile=document.getElementById('bkfile');
+  document.getElementById('dropzone').addEventListener('click',function(){bkfile.click();});
+  bkfile.addEventListener('change',function(e){if(e.target.files[0])readRestoreFile(e.target.files[0]);e.target.value='';});
+  var dz=document.getElementById('dropzone');
+  dz.addEventListener('dragover',function(e){e.preventDefault();dz.classList.add('drag');});
+  dz.addEventListener('dragleave',function(){dz.classList.remove('drag');});
+  dz.addEventListener('drop',function(e){e.preventDefault();dz.classList.remove('drag');if(e.dataTransfer.files[0])readRestoreFile(e.dataTransfer.files[0]);});
+
+  /* modal */
+  document.getElementById('btnModalClose').addEventListener('click',closeModal);
+  document.getElementById('btnModalCancel').addEventListener('click',closeModal);
+  document.getElementById('btnModalSave').addEventListener('click',saveEdit);
+  document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+  load();render();
+});
+</script>
+</body>
+</html>
